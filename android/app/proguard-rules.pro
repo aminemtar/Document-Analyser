@@ -14,3 +14,13 @@
 -keep class androidx.work.impl.model.** { *; }
 -keep class * extends androidx.room.RoomDatabase { *; }
 -keep @androidx.room.Database class * { *; }
+
+# ML Kit resolves parts of its native vision implementation reflectively.
+# Keep the text-recognition API and its internal Android implementation in
+# optimized release builds so R8 cannot rename or remove required classes.
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_text.** { *; }
+-keepclassmembers class * {
+    @com.google.mlkit.** <fields>;
+    @com.google.mlkit.** <methods>;
+}
