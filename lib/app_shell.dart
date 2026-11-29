@@ -276,28 +276,42 @@ class _AppShellState extends State<AppShell> {
         }
       }
       if (images.isNotEmpty) {
-        try {
-          final pages = <String>[];
-          for (final path in images) {
-            pages.add(await ScanService.recognize(path));
-            await File(path).delete();
-          }
-          final text = joinScanPages(pages);
-          if (text.length < minScanTextLength) {
+        final now = DateTime.now();
+        final savedImages = <String>[];
+        final recognizedPages = <String>[];
+        for (var i = 0; i < images.length; i++) {
+          final source = File(images[i]);
+          try {
+            final extension = images[i].contains('.')
+                ? images[i].split('.').last.toLowerCase()
+                : 'jpg';
+            final destination =
+                '${storageDir.path}/${now.microsecondsSinceEpoch}_shared_${i + 1}.$extension';
+            await source.copy(destination);
+            savedImages.add(destination);
+            try {
+              recognizedPages.add(await ScanService.recognize(destination));
+            } catch (_) {
+              recognizedPages.add('');
+            }
+            try {
+              await source.delete();
+            } catch (_) {}
+          } catch (_) {
             skipped++;
-          } else {
-            final now = DateTime.now();
-            final stored = '${storageDir.path}/${now.microsecondsSinceEpoch}_scan.txt';
-            await File(stored).writeAsString(text, flush: true);
-            final count = pages.where((p) => p.trim().isNotEmpty).length;
-            documents.insert(
-                0,
-                DocItem(scanName(now), 'SCAN', count == 1 ? '1 page' : '$count pages',
-                    'Just now', 'Ready', path: stored));
-            added++;
           }
-        } catch (_) {
-          skipped++;
+        }
+        if (savedImages.isNotEmpty) {
+          final text = joinScanPages(recognizedPages);
+          final stored = '${storageDir.path}/${now.microsecondsSinceEpoch}_scan.txt';
+          await File(stored).writeAsString(text, flush: true);
+          final count = savedImages.length;
+          documents.insert(
+              0,
+              DocItem(scanName(now), 'SCAN',
+                  count == 1 ? '1 page' : '$count pages',
+                  'Just now', 'Ready', path: stored, imagePaths: savedImages));
+          added++;
         }
       }
     } catch (_) {
