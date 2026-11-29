@@ -129,7 +129,7 @@ class _LibraryPageState extends State<LibraryPage> {
       if (items.isNotEmpty)
         Padding(
             padding: EdgeInsets.only(bottom: 10),
-            child: Text('Tap to analyze · hold to rename · swipe to delete',
+            child: Text('Tap to view · hold to rename · swipe to delete',
                 style: TextStyle(color: muted, fontSize: 13))),
                   ]))),
               SliverPadding(
