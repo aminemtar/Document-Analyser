@@ -51,7 +51,7 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: Text(doc.name, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
@@ -85,17 +85,7 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
   Widget _content() {
     if (isPdf) {
       if (_pdfController == null) return _unavailable();
-      return PdfViewPinch(
-        controller: _pdfController!,
-        builders: PdfViewPinchBuilders<DefaultBuilderOptions>(
-          options: const DefaultBuilderOptions(),
-          documentLoaderBuilder: (_) =>
-              const Center(child: CircularProgressIndicator()),
-          pageLoaderBuilder: (_) =>
-              const Center(child: CircularProgressIndicator()),
-          errorBuilder: (_, error) => _error(error.toString()),
-        ),
-      );
+      return PdfViewPinch(controller: _pdfController!);
     }
     if (imagePaths.isNotEmpty) return _images();
     if (_textFuture != null) {
