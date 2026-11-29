@@ -4,35 +4,40 @@ import 'package:image_picker/image_picker.dart';
 import '../services/scan_service.dart';
 import '../theme/app_theme.dart';
 
+class ScannedPage {
+  final String imagePath;
+  final String text;
+  const ScannedPage(this.imagePath, this.text);
+}
+
 /// Lets the user take photos (one or more pages) or pick them from the
-/// gallery, reads their text on the device, and returns one text per page.
-/// Returns an empty list when the user cancels before any page is read.
-///
-/// Errors from the camera or the text reader propagate to the caller.
-Future<List<String>> scanPages(
+/// gallery, reads their text on-device, and returns each original image path
+/// with its OCR text. The caller is responsible for permanent storage.
+Future<List<ScannedPage>> scanPages(
     BuildContext context, ImageSource source) async {
   final picker = ImagePicker();
-  final pages = <String>[];
+  final pages = <ScannedPage>[];
 
   if (source == ImageSource.gallery) {
     final files = await picker.pickMultiImage(maxWidth: 2400, imageQuality: 90);
     if (files.isEmpty || !context.mounted) return pages;
-    final texts = await _withProgress(context, () async {
-      final out = <String>[];
+    return _withProgress(context, () async {
+      final out = <ScannedPage>[];
       for (final file in files) {
-        out.add(await ScanService.recognize(file.path));
+        out.add(ScannedPage(
+            file.path, await ScanService.recognize(file.path)));
       }
       return out;
     });
-    return texts;
   }
 
   while (true) {
     final shot = await picker.pickImage(
         source: ImageSource.camera, maxWidth: 2400, imageQuality: 90);
     if (shot == null || !context.mounted) break;
-    pages.add(await _withProgress(
-        context, () => ScanService.recognize(shot.path)));
+    final text = await _withProgress(
+        context, () => ScanService.recognize(shot.path));
+    pages.add(ScannedPage(shot.path, text));
     if (!context.mounted) break;
     final another = await showDialog<bool>(
       context: context,
@@ -54,7 +59,6 @@ Future<List<String>> scanPages(
   return pages;
 }
 
-/// Runs [task] behind a small non-dismissible "Reading text" dialog.
 Future<T> _withProgress<T>(
     BuildContext context, Future<T> Function() task) async {
   final navigator = Navigator.of(context, rootNavigator: true);
