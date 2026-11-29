@@ -14,6 +14,7 @@ import 'services/reminder_service.dart';
 import 'services/scan_service.dart';
 import 'services/share_intent_service.dart';
 import 'screens/analysis_page.dart';
+import 'screens/document_viewer_page.dart';
 import 'screens/assistant_page.dart';
 import 'screens/compare_page.dart';
 import 'screens/home_page.dart';
@@ -415,31 +416,48 @@ class _AppShellState extends State<AppShell> {
     try {
       final pages = await scanPages(context, source);
       if (!mounted || pages.isEmpty) return;
-      final text = joinScanPages(pages);
-      if (text.length < minScanTextLength) {
-        say('No readable text found. Use good light, hold the phone steady and fill the frame with the page. Arabic text cannot be recognized yet.');
-        return;
-      }
+      final text = joinScanPages(pages.map((page) => page.text).toList());
       final now = DateTime.now();
       final appDir = await getApplicationDocumentsDirectory();
       final storageDir = Directory('${appDir.path}/documents');
       if (!await storageDir.exists()) await storageDir.create(recursive: true);
+
+      // Keep each original photo permanently; OCR text is stored separately.
+      final savedImages = <String>[];
+      for (var i = 0; i < pages.length; i++) {
+        final sourceFile = File(pages[i].imagePath);
+        if (!await sourceFile.exists()) continue;
+        final extension = sourceFile.path.contains('.')
+            ? sourceFile.path.split('.').last.toLowerCase()
+            : 'jpg';
+        final destination =
+            '${storageDir.path}/${now.microsecondsSinceEpoch}_page_${i + 1}.$extension';
+        await sourceFile.copy(destination);
+        savedImages.add(destination);
+      }
+      if (savedImages.isEmpty) {
+        say('Could not keep the original photos. Please try scanning again.');
+        return;
+      }
+
       final storedPath =
           '${storageDir.path}/${now.microsecondsSinceEpoch}_scan.txt';
       await File(storedPath).writeAsString(text, flush: true);
-      final pageCount = pages.where((p) => p.trim().isNotEmpty).length;
+      final pageCount = savedImages.length;
       if (!mounted) return;
       setState(() {
         documents.insert(
             0,
             DocItem(scanName(now), 'SCAN',
                 pageCount == 1 ? '1 page' : '$pageCount pages', 'Just now', 'Ready',
-                path: storedPath));
+                path: storedPath, imagePaths: savedImages));
         analysisAutoRun = false;
         selected = Pages.library;
       });
       await _saveDocuments();
-      say('Scan added to your library');
+      say(text.length < minScanTextLength
+          ? 'Photos saved to your library. Little or no text was recognized.'
+          : 'Scan added to your library');
     } on PlatformException catch (e) {
       say(e.code.contains('access_denied')
           ? 'Camera or photo access is blocked. Allow it for DocuMind in your phone settings.'
@@ -484,6 +502,23 @@ class _AppShellState extends State<AppShell> {
     } catch (_) {
       // The record is already gone; a leftover file is harmless.
     }
+    for (final imagePath in doc.imagePaths) {
+      try {
+        await File(imagePath).delete();
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _viewDocument(DocItem doc) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => DocumentViewerPage(
+        document: doc,
+        onAnalyze: () {
+          Navigator.of(context).pop();
+          _openAnalysis(doc);
+        },
+      ),
+    ));
   }
 
   void _openAnalysis(DocItem doc) => setState(() {
@@ -551,7 +586,7 @@ class _AppShellState extends State<AppShell> {
       Pages.library: LibraryPage(
           docs: documents,
           onUpload: _showAddSheet,
-          onOpen: _openAnalysis,
+          onOpen: _viewDocument,
           onDelete: _deleteDocument,
           onRename: _renameDocument),
       Pages.analyze: AnalysisPage(
