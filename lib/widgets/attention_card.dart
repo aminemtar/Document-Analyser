@@ -3,6 +3,7 @@ import '../l10n/tr_text.dart';
 import '../models/attention.dart';
 import '../models/doc_item.dart';
 import '../theme/app_theme.dart';
+import 'common.dart';
 
 /// Home card listing upcoming dates and high risks found in analyzed
 /// documents. Renders nothing when there is nothing to flag.
@@ -27,67 +28,100 @@ class AttentionCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 18),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-          color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md)),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+      decoration: cardDecoration(radius: 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.notifications_active_outlined, color: blue, size: 20),
-          SizedBox(width: 8),
-          Text('Needs attention',
-              style: TextStyle(
-                  color: navy, fontSize: 16, fontWeight: FontWeight.w800)),
+          iconChip(Icons.notifications_active_rounded, blue,
+              size: 38, glyph: 19),
+          const SizedBox(width: 11),
+          Expanded(
+              child: Text('Needs attention',
+                  style: TextStyle(
+                      color: navy,
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -.3))),
+          Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                  color: AppColors.danger.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(20)),
+              child: Text('${items.length}',
+                  style: TextStyle(
+                      color: AppColors.danger,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800))),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         ...items.take(4).map((item) {
           final dated = item.when != null;
-          final color = dated ? blue : AppColors.danger;
-          return InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            onTap: () => onOpen(item.doc),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(children: [
-                Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                        color: color.withValues(alpha: .1),
-                        borderRadius: BorderRadius.circular(10)),
-                    child: Icon(
+          final days = dated ? item.when!.difference(today).inDays : 99;
+          // Urgency colours the row: today red, tomorrow amber, later blue.
+          final color = !dated || days <= 0
+              ? AppColors.danger
+              : days == 1
+                  ? AppColors.warning
+                  : blue;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Material(
+              color: color.withValues(alpha: AppPalette.dark ? .10 : .06),
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => onOpen(item.doc),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
+                  child: Row(children: [
+                    iconChip(
                         dated
                             ? Icons.event_rounded
                             : Icons.warning_amber_rounded,
-                        color: color,
-                        size: 19)),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: navy,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700)),
-                      Text(
-                          dated
-                              ? '${_when(item.when!, today)} · ${item.doc.name}'
-                              : 'High risk · ${item.doc.name}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: muted, fontSize: 12)),
-                    ])),
-                Icon(Icons.chevron_right_rounded, color: muted),
-              ]),
+                        color,
+                        size: 36,
+                        glyph: 18),
+                    const SizedBox(width: 11),
+                    Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                          Text(item.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  color: navy,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 2),
+                          Text(item.doc.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: muted, fontSize: 12)),
+                        ])),
+                    const SizedBox(width: 8),
+                    Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 9, vertical: 4),
+                        decoration: BoxDecoration(
+                            color: color.withValues(alpha: .16),
+                            borderRadius: BorderRadius.circular(20)),
+                        child: Text(
+                            dated ? _when(item.when!, today) : 'High risk',
+                            style: TextStyle(
+                                color: color,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800))),
+                    forwardChevron(context, size: 18),
+                  ]),
+                ),
+              ),
             ),
           );
         }),
         if (items.length > 4)
           Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: 2, bottom: 4),
               child: Text('+${items.length - 4} more in your analyses',
                   style: TextStyle(color: muted, fontSize: 12))),
       ]),

@@ -4,6 +4,7 @@ import '../screens/more_analyses_page.dart';
 import '../services/ad_service.dart';
 import '../services/usage_service.dart';
 import '../theme/app_theme.dart';
+import 'common.dart';
 
 /// Shown on Home when the free analyses are almost gone: the best moment to
 /// offer a rewarded ad, because the user has just seen the value and is about
@@ -45,23 +46,26 @@ class _QuotaNudgeState extends State<QuotaNudge> {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 18),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-          color: AppColors.surfaceTint,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: blue.withValues(alpha: .35))),
+      padding: const EdgeInsets.all(15),
+      decoration: cardDecoration(radius: 22, color: AppColors.surfaceTint)
+          .copyWith(
+              border: Border.all(color: blue.withValues(alpha: .30))),
       child: Row(children: [
-        Icon(Icons.play_circle_fill_rounded, color: blue, size: 30),
-        const SizedBox(width: 12),
+        iconChip(Icons.play_circle_fill_rounded, blue, size: 44, glyph: 24),
+        const SizedBox(width: 13),
         Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(left == 0 ? 'No free analyses left' : 'Only 1 free analysis left',
               style: TextStyle(
-                  color: navy, fontSize: 15, fontWeight: FontWeight.w800)),
+                  color: navy,
+                  fontSize: 15,
+                  letterSpacing: -.2,
+                  fontWeight: FontWeight.w800)),
           const SizedBox(height: 2),
           Text('Watch a short ad to get more.',
               style: TextStyle(color: muted, fontSize: 12.5)),
         ])),
+        const SizedBox(width: 8),
         FilledButton(
             onPressed: () async {
               await Navigator.of(context).push(MaterialPageRoute<void>(
@@ -69,7 +73,11 @@ class _QuotaNudgeState extends State<QuotaNudge> {
               _refresh();
             },
             style: FilledButton.styleFrom(
-                backgroundColor: blue, foregroundColor: Colors.white),
+                backgroundColor: blue,
+                foregroundColor: Colors.white,
+                shape: const StadiumBorder(),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12)),
             child: Text('Get more')),
       ]),
     );

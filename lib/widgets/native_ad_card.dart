@@ -5,6 +5,7 @@ import '../l10n/tr_text.dart';
 import '../services/ad_service.dart';
 import '../services/usage_service.dart';
 import '../theme/app_theme.dart';
+import 'common.dart';
 
 /// A native ad styled like a library row. It takes no space until an ad has
 /// loaded, is clearly marked "Ad", and is never shown during an ad-free period.
@@ -88,19 +89,31 @@ class _NativeAdCardState extends State<NativeAdCard> {
   Widget build(BuildContext context) {
     final ad = _ad;
     if (ad == null || !_loaded) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 4),
-            child: Text('Ad',
-                style: TextStyle(
-                    color: muted, fontSize: 11, fontWeight: FontWeight.w700))),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 11),
+      decoration: cardDecoration(radius: 20),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(children: [
         ConstrainedBox(
-            constraints:
-                const BoxConstraints(minHeight: 90, maxHeight: 120),
+            constraints: const BoxConstraints(minHeight: 90, maxHeight: 120),
             child: AdWidget(ad: ad)),
+        // The label required to tell an ad from content.
+        PositionedDirectional(
+            end: 8,
+            top: 6,
+            child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                    color: AppColors.surface.withValues(alpha: .9),
+                    borderRadius: BorderRadius.circular(6)),
+                child: Text('Ad',
+                    style: TextStyle(
+                        color: muted,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800)))),
       ]),
     );
   }
+}
 }

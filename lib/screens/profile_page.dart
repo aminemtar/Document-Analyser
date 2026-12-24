@@ -61,7 +61,8 @@ class ProfilePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        Icon(Icons.dark_mode_outlined, color: blue),
+                        iconChip(Icons.dark_mode_outlined, blue,
+                            size: 40, glyph: 20),
                         const SizedBox(width: 16),
                         Text('Appearance',
                             style: TextStyle(
@@ -75,8 +76,7 @@ class ProfilePage extends StatelessWidget {
         Card(
             margin: const EdgeInsets.only(bottom: 9),
             child: SwitchListTile(
-                secondary: Icon(Icons.notifications_none_rounded,
-                    color: blue),
+                secondary: iconChip(Icons.notifications_none_rounded, blue, size: 40, glyph: 20),
                 title: Text('Date reminders',
                     style: TextStyle(
                         color: navy,
@@ -91,7 +91,7 @@ class ProfilePage extends StatelessWidget {
         Card(
             margin: const EdgeInsets.only(bottom: 9),
             child: ListTile(
-                leading: Icon(Icons.cloud_upload_outlined, color: blue),
+                leading: iconChip(Icons.cloud_upload_outlined, blue, size: 40, glyph: 20),
                 title: Text('Back up analyses',
                     style: TextStyle(
                         color: navy,
@@ -104,8 +104,7 @@ class ProfilePage extends StatelessWidget {
         Card(
             margin: const EdgeInsets.only(bottom: 9),
             child: ListTile(
-                leading: Icon(Icons.settings_backup_restore_rounded,
-                    color: blue),
+                leading: iconChip(Icons.settings_backup_restore_rounded, blue, size: 40, glyph: 20),
                 title: Text('Restore from backup',
                     style: TextStyle(
                         color: navy,
@@ -165,38 +164,100 @@ class _PlanCardState extends State<_PlanCard> {
   @override
   Widget build(BuildContext context) {
     const total = UsageService.freeMonthlyAnalyses;
+    final used = ((total - left) / total).clamp(0.0, 1.0);
     return InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(24),
         onTap: _open,
         child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(16),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: AppColors.heroGradient),
-                borderRadius: BorderRadius.circular(AppRadius.md)),
-            child: Row(children: [
-              const Icon(Icons.play_circle_fill_rounded,
-                  color: Colors.white, size: 28),
-              const SizedBox(width: 12),
-              Expanded(
+                gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: AppColors.heroGradient),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                      color: blue.withValues(alpha: .25),
+                      blurRadius: 22,
+                      offset: const Offset(0, 10))
+                ]),
+            child: Stack(children: [
+              PositionedDirectional(
+                  end: -28,
+                  top: -34,
+                  child: Container(
+                      width: 130,
+                      height: 130,
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: .07)))),
+              PositionedDirectional(
+                  end: 34,
+                  bottom: -40,
+                  child: Container(
+                      width: 90,
+                      height: 90,
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: .05)))),
+              Padding(
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                    Text('Free plan',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 2),
-                    Text(
-                        '$left ${left == 1 ? 'analysis' : 'analyses'} left ($total free each month)',
-                        style: const TextStyle(
-                            color: Color(0xFFDCE6FF), fontSize: 13)),
-                  ])),
-              Text('Get more',
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w800)),
-              const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                        Row(children: [
+                          Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: .16),
+                                  borderRadius: BorderRadius.circular(14)),
+                              child: const Icon(Icons.play_circle_fill_rounded,
+                                  color: Colors.white, size: 25)),
+                          const SizedBox(width: 13),
+                          Expanded(
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                Text('Free plan',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 17,
+                                        letterSpacing: -.3,
+                                        fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 2),
+                                Text(
+                                    '$left ${left == 1 ? 'analysis' : 'analyses'} left ($total free each month)',
+                                    style: const TextStyle(
+                                        color: Color(0xFFDCE6FF),
+                                        fontSize: 12.5)),
+                              ])),
+                          Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 7),
+                              decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20)),
+                              child: Text('Get more',
+                                  style: const TextStyle(
+                                      color: Color(0xFF234CCB),
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800))),
+                        ]),
+                        ...[
+                          const SizedBox(height: 16),
+                          ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: LinearProgressIndicator(
+                                  value: used,
+                                  minHeight: 7,
+                                  backgroundColor:
+                                      Colors.white.withValues(alpha: .20),
+                                  color: Colors.white)),
+                        ],
+                      ])),
             ])));
   }
 }
@@ -226,7 +287,7 @@ class _AdPrivacyRowState extends State<_AdPrivacyRow> {
     return Card(
         margin: const EdgeInsets.only(bottom: 9),
         child: ListTile(
-            leading: Icon(Icons.privacy_tip_outlined, color: blue),
+            leading: iconChip(Icons.privacy_tip_outlined, blue, size: 40, glyph: 20),
             title: Text('Ad privacy choices',
                 style: TextStyle(
                     color: navy, fontWeight: FontWeight.w700, fontSize: 14)),
@@ -248,7 +309,7 @@ class _LanguageRow extends StatelessWidget {
         return Card(
             margin: const EdgeInsets.only(bottom: 9),
             child: ListTile(
-                leading: Icon(Icons.language_rounded, color: blue),
+                leading: iconChip(Icons.language_rounded, blue, size: 40, glyph: 20),
                 title: Text('Language',
                     style: TextStyle(
                         color: navy,

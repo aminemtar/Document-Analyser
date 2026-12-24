@@ -1,7 +1,90 @@
 import 'package:flutter/material.dart' hide Text;
 import '../l10n/tr_text.dart';
+import '../models/attention.dart';
 import '../models/doc_item.dart';
 import '../theme/app_theme.dart';
+
+/// The one card surface used across the app: a hairline border, a soft
+/// layered shadow in light mode, and a faint top highlight in dark mode, so
+/// cards feel raised in both themes instead of flat boxes.
+BoxDecoration cardDecoration(
+    {double radius = 22, Color? color, bool shadow = true}) {
+  final base = color ?? AppColors.surface;
+  final dark = AppPalette.dark;
+  return BoxDecoration(
+    color: dark ? null : base,
+    gradient: dark
+        ? LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(Colors.white.withValues(alpha: .045), base),
+              base
+            ])
+        : null,
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(
+        color: AppColors.border.withValues(alpha: dark ? .9 : .55)),
+    boxShadow: shadow && !dark
+        ? [
+            BoxShadow(
+                color: const Color(0xFF1B2B5B).withValues(alpha: .06),
+                blurRadius: 16,
+                offset: const Offset(0, 6)),
+            BoxShadow(
+                color: const Color(0xFF1B2B5B).withValues(alpha: .03),
+                blurRadius: 2,
+                offset: const Offset(0, 1)),
+          ]
+        : null,
+  );
+}
+
+/// A rounded square icon with a soft gradient of [color].
+Widget iconChip(IconData icon, Color color, {double size = 40, double glyph = 20}) =>
+    Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+            gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  color.withValues(alpha: AppPalette.dark ? .28 : .20),
+                  color.withValues(alpha: AppPalette.dark ? .12 : .08),
+                ]),
+            borderRadius: BorderRadius.circular(size * .34)),
+        child: Icon(icon, color: color, size: glyph));
+
+/// Arrow that points forward in both left-to-right and right-to-left layouts.
+Widget forwardChevron(BuildContext context, {double size = 20}) => Icon(
+    Directionality.of(context) == TextDirection.rtl
+        ? Icons.chevron_left_rounded
+        : Icons.chevron_right_rounded,
+    color: muted,
+    size: size);
+
+/// The colour that goes with a file type, so a list can be scanned by eye.
+Color docTypeColor(String type) {
+  switch (type.toUpperCase()) {
+    case 'PDF':
+      return const Color(0xFFE65E68);
+    case 'DOC':
+    case 'DOCX':
+      return const Color(0xFF3F74F0);
+    case 'RTF':
+      return const Color(0xFF8B5CF6);
+    case 'TXT':
+      return const Color(0xFF64748B);
+    case 'JPG':
+    case 'JPEG':
+    case 'PNG':
+    case 'SCAN':
+      return const Color(0xFF0FA3A3);
+    default:
+      return const Color(0xFF3F74F0);
+  }
+}
 
 class PageBody extends StatelessWidget {
   final Widget child;
@@ -65,21 +148,38 @@ class StatCard extends StatelessWidget {
       required this.color});
   @override
   Widget build(BuildContext context) => Container(
-      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-      decoration: BoxDecoration(
-          color: AppColors.surface, borderRadius: BorderRadius.circular(19)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-                color: tint, borderRadius: BorderRadius.circular(11)),
-            child: Icon(icon, color: color, size: 17)),
-        const SizedBox(height: 10),
-        Text(value,
-            style: TextStyle(
-                fontSize: 21, fontWeight: FontWeight.w800, color: navy)),
-        Text(label, style: TextStyle(fontSize: 12, color: muted)),
+      clipBehavior: Clip.antiAlias,
+      decoration: cardDecoration(radius: 22),
+      child: Stack(children: [
+        // Oversized, faint icon in the corner: depth without extra noise.
+        PositionedDirectional(
+            end: -10,
+            bottom: -14,
+            child: Icon(icon,
+                size: 78, color: color.withValues(alpha: .07))),
+        Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 15),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  iconChip(icon, color, size: 38, glyph: 19),
+                  const SizedBox(height: 14),
+                  Text(value,
+                      style: TextStyle(
+                          fontSize: 30,
+                          height: 1,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -1,
+                          color: navy)),
+                  const SizedBox(height: 5),
+                  Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: muted)),
+                ])),
       ]));
 }
 
@@ -94,32 +194,51 @@ class ActionTile extends StatelessWidget {
       required this.subtitle,
       required this.onTap});
   @override
-  Widget build(BuildContext context) => InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-              color: AppColors.surface, borderRadius: BorderRadius.circular(18)),
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: blue, size: 22),
-                const SizedBox(height: 9),
-                Text(title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: navy)),
-                const SizedBox(height: 3),
-                Text(subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: muted)),
-              ])));
+  Widget build(BuildContext context) => Container(
+      decoration: cardDecoration(radius: 22),
+      child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(22),
+              child: Padding(
+                  padding: const EdgeInsets.all(15),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(children: [
+                          iconChip(icon, blue, size: 42, glyph: 21),
+                          const Spacer(),
+                          Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: AppColors.surfaceTint),
+                              child: Icon(
+                                  Directionality.of(context) ==
+                                          TextDirection.rtl
+                                      ? Icons.north_west_rounded
+                                      : Icons.north_east_rounded,
+                                  size: 15,
+                                  color: blue)),
+                        ]),
+                        const SizedBox(height: 14),
+                        Text(title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -.2,
+                                color: navy)),
+                        const SizedBox(height: 3),
+                        Text(subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 12, color: muted)),
+                      ])))));
 }
 
 class DocumentTile extends StatelessWidget {
@@ -130,55 +249,122 @@ class DocumentTile extends StatelessWidget {
       {super.key, required this.doc, this.onTap, this.onLongPress});
   @override
   Widget build(BuildContext context) {
-    final color =
-        doc.type == 'PDF' ? const Color(0xFFE65E68) : const Color(0xFF4778E8);
-    return Card(
-        margin: const EdgeInsets.only(bottom: 9),
-        child: ListTile(
-          onTap: onTap,
-          onLongPress: onLongPress,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
-          leading: Container(
-              width: 43,
-              height: 47,
-              decoration: BoxDecoration(
-                  color: color.withValues(alpha: .10),
-                  borderRadius: BorderRadius.circular(12)),
-              child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.insert_drive_file_rounded,
-                        color: color, size: 20),
-                    Text(doc.type,
-                        style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w900,
-                            color: color))
-                  ])),
-          title: Text(doc.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w700, color: navy)),
-          subtitle: Text('${doc.size}  ·  ${doc.date}',
-              style: TextStyle(fontSize: 12, color: muted)),
-          trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-              decoration: BoxDecoration(
-                  color: doc.status == 'Analyzed'
-                      ? AppColors.successSoft
-                      : AppColors.warningSoft,
-                  borderRadius: BorderRadius.circular(20)),
-              child: Text(doc.status,
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: doc.status == 'Analyzed'
-                          ? AppColors.success
-                          : AppColors.warning))),
-        ));
+    final color = docTypeColor(doc.type);
+    final analyzed = doc.status == 'Analyzed';
+    final statusColor = analyzed ? AppColors.success : AppColors.warning;
+    final risks = highRiskCount(doc);
+    return Container(
+        margin: const EdgeInsets.only(bottom: 11),
+        decoration: cardDecoration(radius: 20),
+        child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+                onTap: onTap,
+                onLongPress: onLongPress,
+                borderRadius: BorderRadius.circular(20),
+                child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(children: [
+                      // File badge: tinted by type, with the type as a label.
+                      Container(
+                          width: 50,
+                          height: 56,
+                          decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    color.withValues(alpha: .24),
+                                    color.withValues(alpha: .09),
+                                  ]),
+                              borderRadius: BorderRadius.circular(15)),
+                          child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.description_rounded,
+                                    color: color, size: 22),
+                                const SizedBox(height: 2),
+                                Text(doc.type,
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        letterSpacing: .4,
+                                        fontWeight: FontWeight.w900,
+                                        color: color)),
+                              ])),
+                      const SizedBox(width: 13),
+                      Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                            Text(doc.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -.2,
+                                    color: navy)),
+                            const SizedBox(height: 3),
+                            Text('${doc.size}  ·  ${doc.date}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 12, color: muted)),
+                            const SizedBox(height: 8),
+                            Row(children: [
+                              Flexible(
+                                  child: _Pill(
+                                      label: doc.status,
+                                      color: statusColor,
+                                      dot: true)),
+                              if (risks > 0) ...[
+                                const SizedBox(width: 6),
+                                _Pill(
+                                    label: '$risks high risk',
+                                    color: AppColors.danger,
+                                    icon: Icons.warning_amber_rounded),
+                              ],
+                            ]),
+                          ])),
+                      const SizedBox(width: 4),
+                      forwardChevron(context),
+                    ])))));
   }
+}
+
+/// Small rounded label: a status dot or icon plus text, tinted with [color].
+class _Pill extends StatelessWidget {
+  final String label;
+  final Color color;
+  final bool dot;
+  final IconData? icon;
+  const _Pill(
+      {required this.label, required this.color, this.dot = false, this.icon});
+  @override
+  Widget build(BuildContext context) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+      decoration: BoxDecoration(
+          color: color.withValues(alpha: AppPalette.dark ? .16 : .11),
+          borderRadius: BorderRadius.circular(20)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (dot)
+          Container(
+              width: 6,
+              height: 6,
+              margin: const EdgeInsetsDirectional.only(end: 5),
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        if (icon != null)
+          Padding(
+              padding: const EdgeInsetsDirectional.only(end: 4),
+              child: Icon(icon, size: 12, color: color)),
+        Flexible(
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: color))),
+      ]));
 }
 
 class MiniMetric extends StatelessWidget {
@@ -313,17 +499,29 @@ class SettingsRow extends StatelessWidget {
       required this.subtitle,
       this.trailing});
   @override
-  Widget build(BuildContext context) => Card(
-      margin: const EdgeInsets.only(bottom: 9),
-      child: ListTile(
-          leading: Icon(icon, color: blue),
-          title: Text(title,
+  Widget build(BuildContext context) => Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      decoration: cardDecoration(radius: 20),
+      child: Row(children: [
+        iconChip(icon, blue, size: 40, glyph: 20),
+        const SizedBox(width: 13),
+        Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title,
               style: TextStyle(
-                  color: navy, fontWeight: FontWeight.w700, fontSize: 14)),
-          subtitle: Text(subtitle,
-              style: TextStyle(color: muted, fontSize: 12)),
-          trailing: Text(trailing ?? '›',
-              style: TextStyle(color: muted, fontSize: 16))));
+                  color: navy,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14.5,
+                  letterSpacing: -.2)),
+          const SizedBox(height: 2),
+          Text(subtitle, style: TextStyle(color: muted, fontSize: 12)),
+        ])),
+        if (trailing != null)
+          Text(trailing!, style: TextStyle(color: muted, fontSize: 13))
+        else
+          forwardChevron(context),
+      ]));
 }
 
 class EmptyState extends StatelessWidget {
@@ -337,18 +535,49 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 38, horizontal: 24),
-      decoration: BoxDecoration(
-          color: AppColors.surface, borderRadius: BorderRadius.circular(20)),
+      padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 24),
+      decoration: cardDecoration(radius: 26),
       child: Column(children: [
-        Icon(icon, size: 36, color: blue),
-        const SizedBox(height: 12),
+        // Icon on two soft halos.
+        Container(
+            width: 112,
+            height: 112,
+            decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: blue.withValues(alpha: .06)),
+            child: Center(
+                child: Container(
+                    width: 82,
+                    height: 82,
+                    decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: blue.withValues(alpha: .10)),
+                    child: Center(
+                        child: Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: AppColors.surface,
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: blue.withValues(alpha: .25),
+                                      blurRadius: 16,
+                                      offset: const Offset(0, 6))
+                                ]),
+                            child: Icon(icon, size: 26, color: blue)))))),
+        const SizedBox(height: 18),
         Text(title,
+            textAlign: TextAlign.center,
             style: TextStyle(
-                color: navy, fontWeight: FontWeight.w800, fontSize: 14)),
-        const SizedBox(height: 6),
+                color: navy,
+                fontWeight: FontWeight.w800,
+                fontSize: 17,
+                letterSpacing: -.3)),
+        const SizedBox(height: 7),
         Text(subtitle,
             textAlign: TextAlign.center,
-            style: TextStyle(color: muted, fontSize: 13, height: 1.5))
+            style: TextStyle(color: muted, fontSize: 13, height: 1.55))
       ]));
 }
+
