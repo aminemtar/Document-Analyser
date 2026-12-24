@@ -110,7 +110,7 @@ class AttentionCard extends StatelessWidget {
                             dated ? _when(item.when!, today) : 'High risk',
                             style: TextStyle(
                                 color: color,
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w800))),
                     forwardChevron(context, size: 18),
                   ]),

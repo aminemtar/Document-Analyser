@@ -236,7 +236,7 @@ class _PlanCardState extends State<_PlanCard> {
                                         ? 'Unlimited analyses'
                                         : '$left ${left == 1 ? 'analysis' : 'analyses'} left ($total free each month)',
                                     style: const TextStyle(
-                                        color: Color(0xFFDCE6FF),
+                                        color: Color(0xE6FFFFFF),
                                         fontSize: 12.5)),
                               ])),
                           Container(

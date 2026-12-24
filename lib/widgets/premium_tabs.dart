@@ -113,7 +113,7 @@ class PremiumTabBar extends StatelessWidget {
                   child: Text('$badge',
                       style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: FontWeight.w800)))),
       ]),
     );

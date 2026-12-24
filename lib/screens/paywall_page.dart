@@ -143,7 +143,7 @@ class _PaywallPageState extends State<PaywallPage> {
                             child: Text(badge,
                                 style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w800))),
                       ],
                     ]),
@@ -192,7 +192,7 @@ class _PaywallPageState extends State<PaywallPage> {
                       Text(
                           'Analyze as many documents as you need and never miss a date.',
                           style: TextStyle(
-                              color: Color(0xFFDCE6FF),
+                              color: Color(0xE6FFFFFF),
                               fontSize: 14,
                               height: 1.45)),
                     ])),

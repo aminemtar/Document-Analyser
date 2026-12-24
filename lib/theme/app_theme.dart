@@ -18,7 +18,8 @@ Color _pick(Color light, Color dark) => AppPalette.dark ? dark : light;
 Color get navy => _pick(const Color(0xFF101B3D), const Color(0xFFE8EDFA));
 Color get blue => _pick(const Color(0xFF3568F5), const Color(0xFF4F7DFF));
 Color get pale => _pick(const Color(0xFFF3F6FC), const Color(0xFF0C1220));
-Color get muted => _pick(const Color(0xFF8792A8), const Color(0xFF8F9AB5));
+// Light value darkened from #8792A8 (3.1:1 on white) to reach 4.5:1 for small text.
+Color get muted => _pick(const Color(0xFF66718A), const Color(0xFF8F9AB5));
 
 /// Semantic color tokens, so a screen says what a color is for, not its hex.
 abstract final class AppColors {
@@ -34,15 +35,15 @@ abstract final class AppColors {
       _pick(const Color(0xFFDDE3F0), const Color(0xFF2A3554));
 
   static Color get success =>
-      _pick(const Color(0xFF15966D), const Color(0xFF35C494));
+      _pick(const Color(0xFF0F7A58), const Color(0xFF35C494));
   static Color get successSoft =>
       _pick(const Color(0xFFEAF7F2), const Color(0xFF12302A));
   static Color get warning =>
-      _pick(const Color(0xFFBD8126), const Color(0xFFE0A24A));
+      _pick(const Color(0xFF8F5F0F), const Color(0xFFE0A24A));
   static Color get warningSoft =>
       _pick(const Color(0xFFFFF4E5), const Color(0xFF3A2D14));
   static Color get danger =>
-      _pick(const Color(0xFFD94F5C), const Color(0xFFFF7A87));
+      _pick(const Color(0xFFC23B48), const Color(0xFFFF7A87));
   static Color get dangerSoft =>
       _pick(const Color(0xFFFFF0F0), const Color(0xFF3A1E26));
   static Color get dangerText =>

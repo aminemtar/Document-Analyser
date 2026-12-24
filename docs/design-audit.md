@@ -3,6 +3,11 @@
 Date: 2026-12-24 · Scope: the `main` and `ads-only` branches of aminemtar/Document-Analyser as of the latest commit.
 Method: code review of all screens and widgets plus computed contrast ratios. Nothing was measured on a device, so items about speed or feel are judgements to confirm on a phone.
 
+## Status (updated 2026-12-24)
+Done: A1 to A4 (contrast tokens, 12 px minimum), A6, F1 (hero decoration is direction-aware), D2 (hero uses the gradient token), C1 (page fade-through), C4 (count-up numbers and animated review ring), C7 (press feedback on cards and tiles).
+Deferred: B2 Hero transitions. Documents open by switching tabs, not by pushing a route, and Flutter's Hero only works between routes. It needs the analysis to become a pushed screen first (planned with sprint 3).
+Still open: everything else in the list.
+
 ## Scorecard
 
 | Area | Score | One-line verdict |

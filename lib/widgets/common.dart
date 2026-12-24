@@ -3,6 +3,7 @@ import '../l10n/tr_text.dart';
 import '../models/attention.dart';
 import '../models/doc_item.dart';
 import '../theme/app_theme.dart';
+import 'motion.dart';
 
 /// The one card surface used across the app: a hairline border, a soft
 /// layered shadow in light mode, and a faint top highlight in dark mode, so
@@ -63,6 +64,15 @@ Widget forwardChevron(BuildContext context, {double size = 20}) => Icon(
         : Icons.chevron_right_rounded,
     color: muted,
     size: size);
+
+/// Same hue as [docTypeColor], darkened in light mode so the small type label
+/// passes contrast on its tinted badge.
+Color docTypeLabelColor(String type) {
+  final base = docTypeColor(type);
+  if (AppPalette.dark) return base;
+  final hsl = HSLColor.fromColor(base);
+  return hsl.withLightness((hsl.lightness - .16).clamp(0.0, 1.0)).toColor();
+}
 
 /// The colour that goes with a file type, so a list can be scanned by eye.
 Color docTypeColor(String type) {
@@ -164,13 +174,18 @@ class StatCard extends StatelessWidget {
                 children: [
                   iconChip(icon, color, size: 38, glyph: 19),
                   const SizedBox(height: 14),
-                  Text(value,
-                      style: TextStyle(
-                          fontSize: 30,
-                          height: 1,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -1,
-                          color: navy)),
+                  Builder(builder: (context) {
+                    final style = TextStyle(
+                        fontSize: 30,
+                        height: 1,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1,
+                        color: navy);
+                    final number = int.tryParse(value);
+                    return number == null
+                        ? Text(value, style: style)
+                        : CountUp(value: number, style: style);
+                  }),
                   const SizedBox(height: 5),
                   Text(label,
                       maxLines: 1,
@@ -194,7 +209,8 @@ class ActionTile extends StatelessWidget {
       required this.subtitle,
       required this.onTap});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => PressScale(
+      child: Container(
       decoration: cardDecoration(radius: 22),
       child: Material(
           type: MaterialType.transparency,
@@ -238,7 +254,7 @@ class ActionTile extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 12, color: muted)),
-                      ])))));
+                      ]))))));
 }
 
 class DocumentTile extends StatelessWidget {
@@ -253,7 +269,8 @@ class DocumentTile extends StatelessWidget {
     final analyzed = doc.status == 'Analyzed';
     final statusColor = analyzed ? AppColors.success : AppColors.warning;
     final risks = highRiskCount(doc);
-    return Container(
+    return PressScale(
+        child: Container(
         margin: const EdgeInsets.only(bottom: 11),
         decoration: cardDecoration(radius: 20),
         child: Material(
@@ -286,10 +303,10 @@ class DocumentTile extends StatelessWidget {
                                 const SizedBox(height: 2),
                                 Text(doc.type,
                                     style: TextStyle(
-                                        fontSize: 10,
+                                        fontSize: 11,
                                         letterSpacing: .4,
                                         fontWeight: FontWeight.w900,
-                                        color: color)),
+                                        color: docTypeLabelColor(doc.type))),
                               ])),
                       const SizedBox(width: 13),
                       Expanded(
@@ -327,7 +344,7 @@ class DocumentTile extends StatelessWidget {
                           ])),
                       const SizedBox(width: 4),
                       forwardChevron(context),
-                    ])))));
+                    ]))))));
   }
 }
 
@@ -361,7 +378,7 @@ class _Pill extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: color))),
       ]));
@@ -376,7 +393,7 @@ class MiniMetric extends StatelessWidget {
         Text(value,
             style: TextStyle(
                 color: blue, fontSize: 19, fontWeight: FontWeight.w800)),
-        Text(label, style: TextStyle(color: muted, fontSize: 11))
+        Text(label, style: TextStyle(color: muted, fontSize: 12))
       ]);
 }
 
@@ -431,7 +448,7 @@ class RiskLine extends StatelessWidget {
                               borderRadius: BorderRadius.circular(20)),
                           child: Text(level.toUpperCase(),
                               style: TextStyle(
-                                  fontSize: 10.5,
+                                  fontSize: 11,
                                   letterSpacing: .8,
                                   fontWeight: FontWeight.w900,
                                   color: color))),
