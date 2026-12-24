@@ -22,6 +22,7 @@ import 'screens/library_page.dart';
 import 'screens/onboarding_page.dart';
 import 'screens/profile_page.dart';
 import 'theme/app_theme.dart';
+import 'widgets/motion.dart';
 import 'widgets/premium_nav_bar.dart';
 import 'widgets/ad_banner.dart';
 import 'widgets/quick_settings.dart';
@@ -644,7 +645,9 @@ class _AppShellState extends State<AppShell> {
                     // Its own paint layer: animations elsewhere (the bottom
                     // bar, the FAB) do not repaint the page, and the page
                     // scrolling does not repaint them.
-                    : RepaintBoundary(child: pages[selected]!)),
+                    : RepaintBoundary(
+                        child: PageFadeIn(
+                            key: ValueKey(selected), child: pages[selected]!))),
         floatingActionButton: selected == Pages.analyze ||
                 selected == Pages.assistant ||
                 selected == Pages.profile

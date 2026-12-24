@@ -38,11 +38,7 @@ class HomePage extends StatelessWidget {
             gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF172B65),
-                  Color(0xFF315FE5),
-                  Color(0xFF5485FF)
-                ]),
+                colors: AppColors.heroGradient),
             borderRadius: BorderRadius.circular(26),
             boxShadow: [
               BoxShadow(
@@ -52,8 +48,8 @@ class HomePage extends StatelessWidget {
             ],
           ),
           child: Stack(children: [
-            Positioned(
-                right: -15,
+            PositionedDirectional(
+                end: -15,
                 top: -25,
                 child: Icon(Icons.auto_awesome_rounded,
                     size: 150, color: Colors.white.withValues(alpha: .08))),
@@ -67,7 +63,7 @@ class HomePage extends StatelessWidget {
                   child: const Text('YOUR AI DOCUMENT WORKSPACE',
                       style: TextStyle(
                           color: Colors.white,
-                          fontSize: 11,
+                          fontSize: 12,
                           letterSpacing: 1.3,
                           fontWeight: FontWeight.w800))),
               const SizedBox(height: 18),

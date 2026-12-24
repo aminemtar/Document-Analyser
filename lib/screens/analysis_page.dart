@@ -11,6 +11,7 @@ import '../services/export_service.dart';
 import '../widgets/premium_tabs.dart';
 import 'more_analyses_page.dart';
 import '../theme/app_theme.dart';
+import '../widgets/motion.dart';
 import '../widgets/common.dart';
 
 class AnalysisPage extends StatefulWidget {
@@ -272,15 +273,24 @@ class _AnalysisPageState extends State<AnalysisPage> {
               width: 56,
               height: 56,
               child: Stack(alignment: Alignment.center, children: [
+                // The ring fills and the number counts up when the result
+                // first appears.
                 SizedBox.expand(
-                    child: CircularProgressIndicator(
-                        value: score / 100,
-                        strokeWidth: 6,
-                        color: color,
-                        backgroundColor: color.withValues(alpha: .15))),
-                Text('$score',
+                    child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: score / 100),
+                        duration: Motion.of(context, Motion.slow),
+                        curve: Motion.enter,
+                        builder: (context, v, _) => CircularProgressIndicator(
+                            value: v,
+                            strokeWidth: 6,
+                            color: color,
+                            backgroundColor: color.withValues(alpha: .15)))),
+                CountUp(
+                    value: score,
                     style: TextStyle(
-                        color: color, fontSize: 16, fontWeight: FontWeight.w800)),
+                        color: color,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800)),
               ])),
           const SizedBox(width: 12),
           Expanded(
@@ -437,7 +447,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                       color: muted,
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w600)),
                             ])))));
     return Row(children: [

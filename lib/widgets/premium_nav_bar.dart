@@ -109,7 +109,7 @@ class _Tab extends StatelessWidget {
               AnimatedDefaultTextStyle(
                 duration: duration,
                 style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     // One weight for every state: animating the weight
                     // would re-measure the text on each frame.
                     fontWeight: FontWeight.w700,
