@@ -237,6 +237,17 @@ const Map<String, String> frTexts = {
   "Watch a short ad to get more.": "Regardez une courte pub pour en obtenir plus.",
   "Only 1 free analysis left": "Plus qu’une analyse gratuite",
   "No free analyses left": "Plus d’analyses gratuites",
+  "Could not add the sample document.": "Impossible d’ajouter le document d’exemple.",
+  "Looking for dates and amounts": "Recherche des dates et des montants",
+  "Checking risks": "Vérification des risques",
+  "Finding key details": "Recherche des détails clés",
+  "Reading your document": "Lecture de votre document",
+  "days": "jours",
+  "day": "jour",
+  "Try a sample": "Essayer un exemple",
+  "Open document": "Ouvrir le document",
+  "CONTINUE WHERE YOU LEFT OFF": "REPRENEZ OÙ VOUS EN ÉTIEZ",
+  "NEXT DEADLINE": "PROCHAINE ÉCHÉANCE",
 };
 
 /// English text -> Arabic.
@@ -475,6 +486,17 @@ const Map<String, String> arTexts = {
   "Watch a short ad to get more.": "شاهد إعلانًا قصيرًا للحصول على المزيد.",
   "Only 1 free analysis left": "بقي تحليل مجاني واحد فقط",
   "No free analyses left": "لا توجد تحليلات مجانية متبقية",
+  "Could not add the sample document.": "تعذّرت إضافة المستند التجريبي.",
+  "Looking for dates and amounts": "البحث عن التواريخ والمبالغ",
+  "Checking risks": "فحص المخاطر",
+  "Finding key details": "استخراج التفاصيل المهمة",
+  "Reading your document": "قراءة المستند",
+  "days": "أيام",
+  "day": "يوم",
+  "Try a sample": "جرّب مثالًا",
+  "Open document": "افتح المستند",
+  "CONTINUE WHERE YOU LEFT OFF": "تابع من حيث توقفت",
+  "NEXT DEADLINE": "الموعد القادم",
 };
 
 /// Texts with numbers or names inside: (pattern, French, Arabic).

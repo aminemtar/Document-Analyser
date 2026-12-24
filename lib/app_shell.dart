@@ -12,6 +12,7 @@ import 'services/document_text_extractor.dart';
 import 'services/export_service.dart';
 import 'services/reminder_service.dart';
 import 'services/scan_service.dart';
+import 'services/sample_document.dart';
 import 'services/share_intent_service.dart';
 import 'screens/analysis_page.dart';
 import 'screens/assistant_page.dart';
@@ -487,6 +488,24 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  /// Adds the built-in sample (already analyzed) and opens it.
+  Future<void> _trySample() async {
+    final existing = documents.indexWhere((d) => d.name == SampleDocument.name);
+    if (existing >= 0) {
+      _openAnalysis(documents[existing]);
+      return;
+    }
+    try {
+      final doc = await SampleDocument.create();
+      if (!mounted) return;
+      setState(() => documents.insert(0, doc));
+      await _saveDocuments();
+      if (mounted) _openAnalysis(doc);
+    } catch (_) {
+      if (mounted) _say('Could not add the sample document.'.tr);
+    }
+  }
+
   void _openAnalysis(DocItem doc) => setState(() {
         analysisDocumentPath = doc.path;
         analysisAutoRun = true;
@@ -547,6 +566,7 @@ class _AppShellState extends State<AppShell> {
       Pages.home: HomePage(
           docs: documents,
           onUpload: _showAddSheet,
+          onSample: _trySample,
           onNavigate: _goTo,
           onOpen: _openAnalysis),
       Pages.library: LibraryPage(

@@ -11,6 +11,7 @@ import '../services/export_service.dart';
 import '../widgets/premium_tabs.dart';
 import 'more_analyses_page.dart';
 import '../theme/app_theme.dart';
+import '../widgets/analysis_progress.dart';
 import '../widgets/motion.dart';
 import '../widgets/common.dart';
 
@@ -166,8 +167,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
               style: FilledButton.styleFrom(backgroundColor: blue, foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14)),
             )),
-            if (busy) Padding(padding: EdgeInsets.only(top: 12),
-              child: LinearProgressIndicator(color: blue, backgroundColor: pale)),
+            if (busy) const AnalysisProgress(),
           ]),
         ),
         if (error != null) ...[
