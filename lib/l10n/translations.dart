@@ -221,6 +221,17 @@ const Map<String, String> frTexts = {
   "Tap to open": "Touchez pour ouvrir",
   "The AI service is busy or its daily limit is reached. Please try again in a few minutes.": "Le service d’IA est occupé ou sa limite quotidienne est atteinte. Réessayez dans quelques minutes.",
   "Daily limit reached for this feature. Please come back tomorrow.": "Limite quotidienne atteinte pour cette fonction. Revenez demain.",
+  "Could not add the sample document.": "Impossible d’ajouter le document d’exemple.",
+  "Looking for dates and amounts": "Recherche des dates et des montants",
+  "Checking risks": "Vérification des risques",
+  "Finding key details": "Recherche des détails clés",
+  "Reading your document": "Lecture de votre document",
+  "days": "jours",
+  "day": "jour",
+  "Try a sample": "Essayer un exemple",
+  "Open document": "Ouvrir le document",
+  "CONTINUE WHERE YOU LEFT OFF": "REPRENEZ OÙ VOUS EN ÉTIEZ",
+  "NEXT DEADLINE": "PROCHAINE ÉCHÉANCE",
 };
 
 /// English text -> Arabic.
@@ -443,6 +454,17 @@ const Map<String, String> arTexts = {
   "Tap to open": "اضغط للفتح",
   "The AI service is busy or its daily limit is reached. Please try again in a few minutes.": "خدمة الذكاء الاصطناعي مشغولة أو بلغت حدها اليومي. حاول مجددًا بعد بضع دقائق.",
   "Daily limit reached for this feature. Please come back tomorrow.": "تم بلوغ الحد اليومي لهذه الميزة. عد غدًا من فضلك.",
+  "Could not add the sample document.": "تعذّرت إضافة المستند التجريبي.",
+  "Looking for dates and amounts": "البحث عن التواريخ والمبالغ",
+  "Checking risks": "فحص المخاطر",
+  "Finding key details": "استخراج التفاصيل المهمة",
+  "Reading your document": "قراءة المستند",
+  "days": "أيام",
+  "day": "يوم",
+  "Try a sample": "جرّب مثالًا",
+  "Open document": "افتح المستند",
+  "CONTINUE WHERE YOU LEFT OFF": "تابع من حيث توقفت",
+  "NEXT DEADLINE": "الموعد القادم",
 };
 
 /// Texts with numbers or names inside: (pattern, French, Arabic).
