@@ -113,11 +113,17 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
       ),
+      // Every Card in the app: hairline border and a soft shadow in light
+      // mode (dark mode relies on the border and a lighter surface).
       cardTheme: CardThemeData(
         color: AppColors.surface,
-        elevation: 0,
+        elevation: AppPalette.dark ? 0 : 3,
+        shadowColor: const Color(0xFF1B2B5B).withValues(alpha: .10),
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+              color: AppColors.border.withValues(alpha: AppPalette.dark ? .9 : .55)),
         ),
       ),
       dialogTheme: DialogThemeData(backgroundColor: AppColors.surface),

@@ -35,6 +35,17 @@ Map<String, dynamic>? _analysisOf(DocItem doc) {
   }
 }
 
+/// How many high-level risks a document's saved analysis lists.
+int highRiskCount(DocItem doc) {
+  final risks = _analysisOf(doc)?['risks'];
+  if (risks is! List) return 0;
+  return risks
+      .where((r) =>
+          r is Map &&
+          (r['level'] ?? '').toString().toLowerCase().contains('high'))
+      .length;
+}
+
 /// Collects what deserves a look from the saved analyses: high-level risks,
 /// and dates that fall between today and [windowDays] days from [now].
 ///

@@ -451,6 +451,7 @@ final List<(RegExp, String, String)> textPatterns = [
   (RegExp("^(\\d+) files in your workspace\$"), "\$1 fichiers dans votre espace", "\$1 ملفات في مساحتك"),
   (RegExp("^(\\d+) (?:analysis|analyses) left \\((\\d+) free each month\\)\$"), "\$1 analyse(s) restante(s) (\$2 gratuites par mois)", "\$1 تحليل متبقٍ (\$2 مجانًا شهريًا)"),
   (RegExp("^In (\\d+) days\$"), "Dans \$1 jours", "بعد \$1 أيام"),
+  (RegExp("^(\\d+) high risk\$"), "\$1 risque élevé", "\$1 مخاطر عالية"),
   (RegExp("^(\\d+) real file\\(s\\) available\$"), "\$1 fichier(s) disponible(s)", "\$1 ملف متاح"),
   (RegExp("^(\\d+) file\\(s\\)\$"), "\$1 fichier(s)", "\$1 ملف"),
   (RegExp("^\\+(\\d+) more in your analyses\$"), "+\$1 de plus dans vos analyses", "+\$1 أخرى في تحليلاتك"),
