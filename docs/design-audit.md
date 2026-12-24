@@ -5,6 +5,7 @@ Method: code review of all screens and widgets plus computed contrast ratios. No
 
 ## Status (updated 2026-12-24)
 Done: A1 to A4 (contrast tokens, 12 px minimum), A6, F1 (hero decoration is direction-aware), D2 (hero uses the gradient token), C1 (page fade-through), C4 (count-up numbers and animated review ring), C7 (press feedback on cards and tiles).
+Done in sprint 3: B1 state-aware Home hero, E1 built-in sample document (no quota used), C2 staged analysis progress.
 Deferred: B2 Hero transitions. Documents open by switching tabs, not by pushing a route, and Flutter's Hero only works between routes. It needs the analysis to become a pushed screen first (planned with sprint 3).
 Still open: everything else in the list.
 
