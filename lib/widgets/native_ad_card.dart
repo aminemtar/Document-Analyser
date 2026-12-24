@@ -116,4 +116,3 @@ class _NativeAdCardState extends State<NativeAdCard> {
     );
   }
 }
-}
