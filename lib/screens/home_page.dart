@@ -3,6 +3,7 @@ import '../l10n/tr_text.dart';
 import '../models/doc_item.dart';
 import '../theme/app_theme.dart';
 import '../widgets/attention_card.dart';
+import '../widgets/quota_nudge.dart';
 import '../widgets/common.dart';
 
 String _greeting() {
@@ -114,6 +115,7 @@ class HomePage extends StatelessWidget {
                   tint: AppColors.surfaceTint,
                   color: blue)),
         ]),
+        const QuotaNudge(),
         AttentionCard(docs: docs, onOpen: onOpen),
         sectionTitle('Recent documents',
             action: 'View all', onTap: () => onNavigate(1)),

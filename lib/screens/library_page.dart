@@ -4,6 +4,7 @@ import '../l10n/tr_text.dart';
 import '../models/doc_item.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/native_ad_card.dart';
 import '../widgets/rename_dialog.dart';
 
 /// Whether a document matches the search text: its name, or anything in its
@@ -135,8 +136,13 @@ class _LibraryPageState extends State<LibraryPage> {
               SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 110),
                   sliver: SliverList.builder(
-                      itemCount: items.length,
-                      itemBuilder: (context, i) {
+                      // A native ad sits after the third file (when there are
+                      // at least four), clearly marked and hidden until loaded.
+                      itemCount: items.length + (items.length >= 4 ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        final hasAd = items.length >= 4;
+                        if (hasAd && index == 3) return const NativeAdCard();
+                        final i = hasAd && index > 3 ? index - 1 : index;
                         final d = items[i];
                         return Dismissible(
             key: ObjectKey(d),

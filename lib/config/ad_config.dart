@@ -25,4 +25,8 @@ abstract final class AdConfig {
   static String get rewarded => Platform.isIOS
       ? _id('ADMOB_IOS_REWARDED', 'ca-app-pub-3940256099942544/1712485313')
       : _id('ADMOB_ANDROID_REWARDED', 'ca-app-pub-3940256099942544/5224354917');
+
+  static String get native => Platform.isIOS
+      ? _id('ADMOB_IOS_NATIVE', 'ca-app-pub-3940256099942544/3986624511')
+      : _id('ADMOB_ANDROID_NATIVE', 'ca-app-pub-3940256099942544/2247696110');
 }

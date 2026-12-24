@@ -233,6 +233,10 @@ const Map<String, String> frTexts = {
   "Watch a short ad to get 5 more questions today.": "Regardez une courte publicité pour obtenir 5 questions de plus aujourd’hui.",
   "Watch ad": "Voir la pub",
   "Daily questions used": "Questions du jour utilisées",
+  "Ad": "Pub",
+  "Watch a short ad to get more.": "Regardez une courte pub pour en obtenir plus.",
+  "Only 1 free analysis left": "Plus qu’une analyse gratuite",
+  "No free analyses left": "Plus d’analyses gratuites",
 };
 
 /// English text -> Arabic.
@@ -467,6 +471,10 @@ const Map<String, String> arTexts = {
   "Watch a short ad to get 5 more questions today.": "شاهد إعلانًا قصيرًا لتحصل على 5 أسئلة إضافية اليوم.",
   "Watch ad": "شاهد الإعلان",
   "Daily questions used": "استُخدمت أسئلة اليوم",
+  "Ad": "إعلان",
+  "Watch a short ad to get more.": "شاهد إعلانًا قصيرًا للحصول على المزيد.",
+  "Only 1 free analysis left": "بقي تحليل مجاني واحد فقط",
+  "No free analyses left": "لا توجد تحليلات مجانية متبقية",
 };
 
 /// Texts with numbers or names inside: (pattern, French, Arabic).
